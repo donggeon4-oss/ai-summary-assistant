@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 스크립트 요약 어시스턴트</title>
+
+  <style>
+    :root {
+      --bg: #eef1f6;
+      --card: rgba(255,255,255,0.85);
+      --text: #1f1f1f;
+      --accent: #4c6fff;
+      --border: #d3dae6;
+      --shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+
+    .dark {
+      --bg: #111416;
+      --card: rgba(30,33,36,0.85);
+      --text: #ececec;
+      --accent: #4c6fff;
+      --border: #3b3f44;
+      --shadow: 0 12px 40px rgba(0,0,0,0.45);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.35s ease;
+    }
+
+    .nav {
+      padding: 20px 36px;
+      font-size: 22px;
+      font-weight: 700;
+      backdrop-filter: blur(18px);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 45px auto;
+      background: var(--card);
+      backdrop-filter: blur(25px);
+      padding: 40px;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      background: rgba(255,255,255,0.65);
+      resize: none;
+      color: var(--text);
+      transition: 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(76,111,255,0.25);
+      outline: none;
+    }
+
+    .btn-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    button.action {
+      padding: 12px 16px;
+      margin: 8px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      color: white;
+      background: linear-gradient(135deg, #5d7cff, #3456ff);
+      box-shadow: 0 6px 18px rgba(76,111,255,0.3);
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    button.action:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 26px rgba(76,111,255,0.38);
+    }
+
+    #output {
+      background: rgba(255,255,255,0.55);
+      min-height: 180px;
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .copy-btn {
+      margin-top: 14px;
+      padding: 10px 16px;
+      font-size: 14px;
+      background: #4c4cfc;
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    select {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      background: white;
+      font-size: 14px;
+    }
+
+    /* 모바일 */
+    @media (max-width: 600px) {
+      .container { margin: 20px; padding: 24px; }
+      button.action { width: 100%; margin: 6px 0; }
+      textarea { height: 160px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="nav">
+  AI 텍스트 도우미
+  <button class="action" onclick="toggleDark()">🌙</button>
+</div>
+
+<div class="container">
+
+  <h2 style="text-align:center; margin-bottom:25px;">
+    ✨ 필요한 내용을 부드럽고 친절하게 정리해드릴게요
+  </h2>
+
+  <p style="margin-bottom:8px;">원하시는 요약 길이를 선택해주세요 😊</p>
+  <select id="length">
+    <option value="short">짧게 요약하기</option>
+    <option value="normal" selected>자연스럽게 정리하기</option>
+    <option value="long">자세하게 풀어쓰기</option>
+  </select>
+
+  <textarea id="input" placeholder="정리하고 싶은 내용을 편하게 입력해주세요 :)"></textarea>
+
+  <div class="btn-wrapper">
+    <button class="action" onclick="generate('summary')">✨ 내용 따뜻하게 요약</button>
+    <button class="action" onclick="generate('email')">✉ 감정이 담긴 이메일 생성</button>
+    <button class="action" onclick="generate('reply')">💬 자연스러운 답장 만들기</button>
+    <button class="action" onclick="generate('report')">📄 읽기 쉬운 보고서 작성</button>
+  </div>
+
+  <div id="output">결과가 이곳에 편안하게 보여드릴게요.</div>
+
+  <button class="copy-btn" onclick="copyOutput()">📋 복사하기</button>
+</div>
+
+<script src="script.js"></script>
+
+<script>
+  function toggleDark() {
+    document.body.classList.toggle("dark");
+  }
+</script>
+
+</body>
+</html>
